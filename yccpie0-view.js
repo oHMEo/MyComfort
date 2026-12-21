@@ -1,11 +1,15 @@
-/* Présentation et accès élève : uniquement les fenêtres créées par Confort.
+/* Présentation et accès élève : soldes de la consultation Confort YCCPIE0,
+ * bouton Fiche élève sur les fenêtres YCCPIE0, YGPIE et YGPIE1.
  * Aucune sauvegarde, écriture de pièce, sélection native ou copie de contacts. */
 (() => {
   'use strict';
   if (window.top !== window || window.__ocYccpie0View) return;
   window.__ocYccpie0View = true;
-  const selector='.Transaction[data-mnemo="YCCPIE0"][data-oc-yccpie0-owned]';
-  const states=new Map();
+  const ownedSelector='.Transaction[data-mnemo="YCCPIE0"][data-oc-yccpie0-owned]';
+  const toolsSelector='.Transaction[data-mnemo="YCCPIE0"],.Transaction[data-mnemo="YGPIE"],.Transaction[data-mnemo="YGPIE1"]';
+  const toolsPrefix=':is(.Transaction[data-mnemo="YCCPIE0"],.Transaction[data-mnemo="YGPIE"],.Transaction[data-mnemo="YGPIE1"])';
+  const ownedPrefix=':is(.Transaction[data-mnemo="YCCPIE0"][data-oc-yccpie0-owned])';
+  const states=new Map(), decorated=new Set();
   let opening=false;
   const rne=()=>document.querySelector('.Toolbar__working-environment .Environment__first-label')?.textContent.trim()||'';
   const enabled=()=>document.documentElement.getAttribute('data-opale-confort-grid-hydration')==='enabled';
@@ -20,31 +24,46 @@
   };
   const style=document.createElement('style');style.dataset.ocYccpie0View='1.0.88';
   style.textContent=`
-    ${selector} .oc-student-tools{display:inline-flex;align-items:center;gap:7px;margin:2px 6px;max-width:100%;font:12px/1.3 system-ui,sans-serif}
-    ${selector} .oc-student-button{padding:4px 9px;border:1px solid var(--oc-border,#9aabba);border-radius:4px;background:var(--oc-surface,#fff);color:var(--oc-text,#30485f);font:600 12px/1.3 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-    ${selector} .oc-student-button:disabled{opacity:.55;cursor:default}
-    ${selector} .oc-student-button:focus-visible{outline:2px solid var(--oc-accent,#466d8e);outline-offset:2px}
-    ${selector} .oc-student-status{max-width:440px;white-space:normal;color:var(--oc-text,#30485f)}
-    ${selector} .grid__body td.oc-ycc-amount{font-style:italic}
-    ${selector} .grid__body td.oc-ycc-amount:not([data-number-sign="negativ"]):not(.has-error):not(.has-warning){color:var(--oc-muted,#5d6b78)!important}
-    ${selector} .grid__body td.oc-ycc-balance{font-style:normal;font-variant-numeric:tabular-nums}
-    ${selector} .grid__body td.oc-ycc-balance:not(.has-error):not(.has-warning){background:color-mix(in srgb,var(--oc-selected,#dce8f2) 38%,transparent)!important}
-    ${selector} .grid__body td.oc-ycc-balance-first{box-shadow:inset 2px 0 var(--oc-border,#9aabba)}
-    ${selector} .grid__body td.oc-ycc-balance-last{box-shadow:inset -2px 0 var(--oc-border,#9aabba)}
-    ${selector} .grid__body tr:is(.table--current,.table--ligne-selected,:has(.grid__current-cell))>td.oc-ycc-balance:not(.has-error):not(.has-warning){background:var(--oc-grid-current,var(--oc-selected,#b9d6ee))!important}
+    ${toolsPrefix} .oc-student-tools{display:inline-flex;align-items:center;gap:7px;margin:2px 6px;max-width:100%;font:12px/1.3 system-ui,sans-serif}
+    ${toolsPrefix} .oc-student-button{padding:4px 9px;border:1px solid var(--oc-border,#9aabba);border-radius:4px;background:var(--oc-surface,#fff);color:var(--oc-text,#30485f);font:600 12px/1.3 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+    ${toolsPrefix} .oc-student-button:disabled{opacity:.55;cursor:default}
+    ${toolsPrefix} .oc-student-button:focus-visible{outline:2px solid var(--oc-accent,#466d8e);outline-offset:2px}
+    ${toolsPrefix} .oc-student-status{max-width:440px;white-space:normal;color:var(--oc-text,#30485f)}
+    ${ownedPrefix} .grid__body td.oc-ycc-amount{font-style:italic}
+    ${ownedPrefix} .grid__body td.oc-ycc-amount:not([data-number-sign="negativ"]):not(.has-error):not(.has-warning){color:var(--oc-muted,#5d6b78)!important}
+    ${ownedPrefix} .grid__body td.oc-ycc-balance{font-style:normal;font-variant-numeric:tabular-nums}
+    ${ownedPrefix} .grid__body td.oc-ycc-balance:not(.has-error):not(.has-warning){background:color-mix(in srgb,var(--oc-selected,#dce8f2) 38%,transparent)!important}
+    ${ownedPrefix} .grid__body td.oc-ycc-balance-first{box-shadow:inset 2px 0 var(--oc-border,#9aabba)}
+    ${ownedPrefix} .grid__body td.oc-ycc-balance-last{box-shadow:inset -2px 0 var(--oc-border,#9aabba)}
+    ${ownedPrefix} .grid__body tr:is(.table--current,.table--ligne-selected,:has(.grid__current-cell))>td.oc-ycc-balance:not(.has-error):not(.has-warning){background:var(--oc-grid-current,var(--oc-selected,#b9d6ee))!important}
   `;
   document.head.append(style);
   const classes=['oc-ycc-amount','oc-ycc-balance','oc-ycc-balance-first','oc-ycc-balance-last'];
+  const normalized=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+  function visibleGrid(t){
+    const grids=[...t.querySelectorAll('.Records-grid')].filter(g=>g.closest('.Transaction')===t);
+    return grids.find(g=>g.getClientRects().length)||grids[0]||null;
+  }
+  function tierType(view,record){
+    const field=key=>record.fields?.getField?.('BOCPIE',key);
+    if(field('YTYPETIERSPRINC'))return String(field('YTYPETIERSPRINC').getServerValue()??'').trim();
+    const columns=Array.isArray(view?.columns)?view.columns:[];
+    const match=columns.filter(column=>column.idBlock==='BOCPIE'&&
+      (/^type (?:de |du )?tiers(?: principal)?$/.test(normalized(column.label))||
+       /^type (?:de |du )?tiers(?: principal)?$/.test(normalized(column.title))));
+    if(match.length!==1)return '';
+    return String(field(match[0].idField)?.getServerValue()??'').trim();
+  }
   function source(t){
     if(t.dataset.ocExportBusy)fail('editing');
-    if(!enabled()||!t.isConnected||!t.matches(selector)||t.dataset.ocYccpie0Owned!==rne())fail('stale');
-    const m=window.loadedModules,grid=[...t.querySelectorAll('.Records-grid')].find(g=>g.closest('.Transaction')===t);
+    if(!enabled()||!t.isConnected||!t.matches(toolsSelector))fail('stale');
+    const m=window.loadedModules,grid=visibleGrid(t);
     const view=m?.getView?.(grid),space=view?.mixinTransactionSpace,lines=space?.linesObject,record=lines?.currentRecord;
     if(!record||!lines.recordList.includes(record)||t.querySelector('[data-action-name="GO_CANCELQRY"]'))fail('identity');
     if(space.inEditionMode||lines.hasSomeModifiedRecords?.()||record.mode!=='BASED')fail('editing');
     const get=k=>String(record.fields?.getField?.('BOCPIE',k)?.getServerValue()??'').trim();
-    const principal=get('TIEOCPIE');
-    if(get('YTYPETIERSPRINC')!=='EL'||!/^\d{1,20}$/.test(principal))fail('identity');
+    const principal=get('TIEOCPIE'),type=tierType(view,record);
+    if((type&&type!=='EL')||!/^\d{1,20}$/.test(principal))fail('identity');
     return {m,space,lines,record,principal,rne:rne()};
   }
   function validate(t,c){const now=source(t);if(now.record!==c.record||now.lines!==c.lines||now.principal!==c.principal||now.rne!==c.rne)fail('stale');}
@@ -131,13 +150,15 @@
     }
   }
   function refresh(){
-    for(const [t,s]of states)if(!t.isConnected||!t.matches(selector)||!enabled()||t.dataset.ocYccpie0Owned!==rne()){
-      s.tools.remove();t.querySelectorAll('.oc-ycc-amount,.oc-ycc-balance').forEach(c=>c.classList.remove(...classes));states.delete(t);
+    for(const [t,s]of states)if(!t.isConnected||!t.matches(toolsSelector)||!enabled()){
+      s.tools.remove();states.delete(t);
+    }
+    for(const t of decorated)if(!t.isConnected||!t.matches(ownedSelector)||!enabled()){
+      t.querySelectorAll('.oc-ycc-amount,.oc-ycc-balance').forEach(c=>c.classList.remove(...classes));decorated.delete(t);
     }
     if(!enabled())return;
-    for(const t of document.querySelectorAll(selector)){
-      if(t.dataset.ocYccpie0Owned!==rne())continue;
-      const tools=t.querySelector('.Records-grid > .tools');if(!tools)continue;
+    for(const t of document.querySelectorAll(toolsSelector)){
+      const grid=visibleGrid(t),tools=grid?.querySelector('.tools');if(!tools)continue;
       let s=states.get(t);
       if(!s){
         const host=document.createElement('span');host.className='oc-student-tools';
@@ -150,7 +171,7 @@
       if(s.tools.parentElement!==tools)tools.append(s.tools);
       let valid=true;try{source(t);}catch(_){valid=false;}
       const disabled=opening||!valid;if(s.button.disabled!==disabled)s.button.disabled=disabled;
-      decorate(t);
+      if(t.matches(ownedSelector)){decorate(t);decorated.add(t);}
     }
   }
   let scheduled=false;

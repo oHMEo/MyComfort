@@ -20,7 +20,13 @@ globalThis.OC_INFO = {
       'Fenêtre active identifiée par son titre et son contour rouges.',
       'Fenêtres déplaçables et redimensionnables, aimantation facultative et dispositions ponctuelles.',
       'Dispositions enregistrées : application directe par leur nom dans Confort → Dispositions, gestion et pause par onglet. Positions, dimensions et séparateurs reconnus ; retour natif des fenêtres maximisées à leur taille normale. Les transactions restent à ouvrir manuellement.',
+      'Raccourcis dans le bandeau principal, entre Travaux et Confort : liste des dispositions de l’onglet à appliquer directement, et bouton pause/play de la disposition active.',
       'Navigation latérale plus lisible et repères discrets lorsqu’une grille ou une pièce jointe peut défiler.'
+    ]],
+    ['Favoris du bandeau', [
+      'Liste « Favoris Confort… » dans le bandeau, à côté des raccourcis de disposition : elle reprend les favoris du groupe « Confort » du menu Mes favoris (étoile du bandeau). Choisir un favori ouvre sa transaction par le champ mnémonique natif.',
+      'Les favoris sont lus dans OP@LE ; mnémoniques et libellés restent seulement dans cet onglet, jusqu’à sa fermeture. Le menu Mes favoris peut s’ouvrir brièvement une fois pour cette lecture. Aucune donnée envoyée à l’extérieur.',
+      'Confort → Favoris permet d’actualiser la liste depuis Mes favoris et de la relire.'
     ]],
     ['Établissement courant', [
       'Signature à droite de Confort, titre d’onglet RNE et nom, couleur et numéro OP@LE personnalisables dans Personnalisation. Réglages locaux par domaine, sphère et RNE.'
@@ -39,7 +45,8 @@ globalThis.OC_INFO = {
     ['Créances non soldées YCCPIE0', [
       'PDF allégé en Helvetica standard, sans fichier de police ajouté ; accents français conservés, caractères non représentables signalés avec possibilité d’utiliser le CSV.',
       'CSV et PDF exportent le dossier de chaque pièce avec GSM et courriel du tiers associé, lus par lots à l’adresse portée par la pièce. Progression et annulation ; résultat périmé ou tronqué refusé. PDF A3 paysage et CSV compatible Excel, créés localement sans service externe.',
-      'Fiche élève ouvre YIDELEVE depuis le tiers principal de la pièce courante, avec vérification exacte du numéro. Les fiches déjà ouvertes restent intactes. Soldes mis en évidence et montants en italique, uniquement dans la vue Confort.',
+      'Fiche élève est disponible dans toutes les fenêtres YCCPIE0, y compris celles ouvertes nativement, et dans les fenêtres YGPIE et YGPIE1. Elle ouvre YIDELEVE depuis le tiers principal de la pièce courante, avec vérification exacte du numéro. Les fiches déjà ouvertes restent intactes.',
+      'Soldes mis en évidence et montants en italique, uniquement dans la vue Confort YCCPIE0.',
       'Encart sous Transverse disponible dans les sphères comptable et ordonnateur, placé après les actions natives du profil.',
       'Depuis Transverse : choix de période et de comptes, recherche des dossiers puis cases à cocher pour restreindre la recherche native aux dossiers retenus. Pièces non soldées avec dossier uniquement ; aucune liste comptable créée.',
       'Résultat refusé à partir du plafond de 2 500 pièces ou en cas de résultat incomplet. Réduire le périmètre avant de reprendre.'
@@ -62,6 +69,7 @@ globalThis.OC_INFO = {
     ]],
     ['Pièces non soldées — YGPIE1', [
       'Analyse locale avec choix exclusif Tiers principal ou Tiers responsable (tiers associé), et modes Débit ET crédit ou Plusieurs pièces.',
+      'Bouton Fiche élève sur la pièce courante : YIDELEVE s’ouvre après vérification exacte du numéro.',
       'Choix des comptes et dossiers présents dans la recherche, y compris Sans dossier, appliqué avant les critères. Les pièces sans responsable renseigné sont exclues du mode responsable et comptées. Groupes et totaux débit/crédit séparés.',
       'Afficher ces tiers dans YGPIE1 applique la liste des tiers retenus dans le filtre natif avec && et un tri temporaire par tiers.',
       'Filtres graphiques par critère et par tiers, recherche locale et accès aux comptes/dossiers. Blocs colorés uniquement pendant l’analyse appliquée, même sur les pages de colonnes supplémentaires.',

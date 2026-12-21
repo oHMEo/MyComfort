@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "OP@LE Confort",
-  "version": "1.1.11",
+  "version": "1.1.15",
   "description": "Confort visuel OP@LE : th\u00e8me, navigation, consultations, fen\u00eatres et lecture des IBAN. Version pilote.",
   "permissions": [
     "storage",
@@ -39,6 +39,7 @@
         "columns.js",
         "content.js",
         "dispositions.js",
+        "favorites.js",
         "ygpie1.js",
         "identity.js",
         "inpage.js",

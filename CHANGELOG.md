@@ -8,10 +8,50 @@ Les entrées sont classées de la plus récente à la plus ancienne.
 
 |Version|Objet|Palettes concernées|
 |-|-|-|
+|1.1.15|Raccourcis Favoris dans le bandeau : favoris du groupe Confort du menu Mes favoris|Tous|
+|1.1.14|Bouton Fiche élève sur les fenêtres YCCPIE0 natives, YGPIE et YGPIE1|Tous|
+|1.1.13|Correction des raccourcis de disposition : hôte unique avec Confort, sélection sans reconstruction de la liste|Tous|
+|1.1.12|Raccourcis de disposition dans le bandeau principal (liste et pause/play)|Tous|
 |1.1.11|Boutons d'en-tête espacés, liste des colonnes lisible, cases à cocher, ligne active avec texte sombre|Tous (boutons), Mocha et Sombre (liste des colonnes), Mocha (le reste)|
 |1.1.10|Surbrillance renforcée des lignes sélectionnées|Mocha|
 |1.1.9|Texte lisible dans les listes déroulantes (LoV)|Mocha et Sombre|
 |1.1.8|Introduction du thème Mocha|Mocha|
+
+## 1.1.15 : raccourcis Favoris dans le bandeau
+
+* Une liste « Favoris Confort… » est ajoutée dans le bandeau principal, à côté des raccourcis de disposition. Elle reprend les favoris du groupe « Confort » du menu Mes favoris (étoile du bandeau).
+* Choisir un favori ouvre sa transaction par le champ mnémonique natif du bandeau, comme une saisie manuelle. Aucune écriture comptable.
+* Les favoris (mnémonique et libellé) sont lus dans le menu Mes favoris d’OP@LE. Le menu peut s’ouvrir brièvement une fois par session pour cette lecture, puis se refermer. La liste reste seulement dans l’onglet, jusqu’à sa fermeture ; aucune donnée n’est envoyée à l’extérieur.
+* Confort → Favoris affiche les favoris lus et permet de les actualiser depuis Mes favoris.
+* Si le groupe « Confort » est replié dans le menu, il est ouvert le temps de la lecture, puis le groupe précédent est remis.
+* Fichiers modifiés : `favorites.js` (nouveau), `inpage.js`, `manifest.json` (version 1.1.15), `info.js`, `CHANGELOG.md`.
+
+## 1.1.14 : bouton Fiche élève sur YCCPIE0, YGPIE et YGPIE1
+
+* Le bouton « Fiche élève » est maintenant ajouté à toutes les fenêtres YCCPIE0, y compris celles ouvertes nativement, ainsi qu’aux fenêtres YGPIE et YGPIE1. Il reste placé dans la barre d’outils de la grille, comme dans la consultation Confort.
+* Un clic ouvre toujours YIDELEVE depuis le tiers principal de la pièce courante, avec vérification exacte du numéro. Le bouton reste grisé si la pièce courante ne désigne pas un tiers élève, pendant une saisie ou pendant l’ouverture d’une fiche.
+* Si le champ « type de tiers principal » est absent de la pièce, le type est recherché dans la colonne correspondante ; à défaut, la recherche YIDELEVE et sa vérification du numéro décident seules.
+* Les soldes mis en évidence et les montants en italique restent réservés aux fenêtres YCCPIE0 de la consultation Confort.
+* Aucun changement de confidentialité : aucune donnée métier n’est envoyée à l’extérieur ni mémorisée.
+* Fichiers modifiés : `yccpie0-view.js`, `info.js`, `manifest.json` (version 1.1.14), `CHANGELOG.md`.
+
+## 1.1.13 : correction des raccourcis de disposition
+
+* Les raccourcis (liste des dispositions et bouton pause/play) sont maintenant placés dans le même hôte que le bouton « Confort » au lieu d’être un enfant supplémentaire de la barre native. La barre garde ainsi ses seuls enfants d’origine : les boutons « Travaux CJOBU » et « Confort » ne sont plus perturbés.
+* La liste des dispositions n’est plus reconstruite quand seule la disposition active change. Choisir une disposition dans la liste l’active donc sans recréer les options pendant la sélection, et le bouton pause/play s’active ensuite.
+* Si l’activation échoue, la liste revient sur la disposition réellement active.
+* Aucun changement de confidentialité : mêmes noms et identifiants locaux, aucune donnée métier.
+* Fichiers modifiés : `inpage.js`, `manifest.json` (version 1.1.13), `CHANGELOG.md`.
+
+## 1.1.12 : raccourcis de disposition dans le bandeau
+
+* Deux raccourcis sont ajoutés dans le bandeau principal d’OP@LE, entre « Travaux CJOBU » et « Confort » :
+
+  * une liste déroulante des dispositions enregistrées pour l’onglet courant, identique à celle du menu Confort ; choisir une disposition l’active immédiatement ;
+  * un bouton icône : icône pause quand une disposition est active, un clic la met en pause comme le bouton « Mettre en pause » du menu ; icône play et bouton grisé sans disposition active.
+* Les deux raccourcis sont grisés quand Confort est désactivé, pendant le chargement ou si le stockage local est indisponible. La liste indique « Aucune disposition » quand aucune disposition n’existe pour cet onglet.
+* Aucune donnée métier n’est lue ni mémorisée en plus : le bandeau reprend uniquement les noms et identifiants locaux des dispositions déjà gérés par `dispositions.js`.
+* Fichiers modifiés : `inpage.js`, `info.js`, `manifest.json` (version 1.1.12), `CHANGELOG.md`.
 
 ## 1.1.11 : espacement des boutons, listes, cases à cocher et ligne active
 

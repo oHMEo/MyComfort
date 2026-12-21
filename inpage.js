@@ -5,14 +5,32 @@
   buttonHost.dataset.opaleConfortMenu = api.runtime?.getManifest?.().version || 'pilot';
   const buttonRoot = buttonHost.attachShadow({ mode: 'closed' });
   const buttonStyle = document.createElement('style');
-  buttonStyle.textContent = ':host{display:inline-flex!important;flex:0 0 auto!important;margin-left:6px!important;align-self:center!important}button{font:600 13px system-ui,sans-serif;border:1px solid #829bb3;border-radius:5px;background:#eef4fa;color:#19364f;padding:4px 10px;cursor:pointer;white-space:nowrap}button:focus-visible{outline:3px solid #81c6ff;outline-offset:2px}@media print{:host{display:none!important}}';
+  buttonStyle.textContent = ':host{display:inline-flex!important;flex:0 0 auto!important;margin-left:6px!important;align-self:center!important;align-items:center!important;gap:6px!important}button{font:600 13px system-ui,sans-serif;border:1px solid #829bb3;border-radius:5px;background:#eef4fa;color:#19364f;padding:4px 10px;cursor:pointer;white-space:nowrap}button:focus-visible{outline:3px solid #81c6ff;outline-offset:2px}@media print{:host{display:none!important}}';
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = 'Confort';
   button.title = 'Réglages OP@LE Confort';
   button.setAttribute('aria-haspopup', 'dialog');
   button.setAttribute('aria-expanded', 'false');
-  buttonRoot.append(buttonStyle, button);
+  // Raccourcis du bandeau : favoris Confort, dispositions de cet onglet et pause.
+  // Ils restent dans l'hôte du bouton Confort : la barre native garde ses seuls enfants d'origine.
+  const shortcutsWrap = document.createElement('span');
+  shortcutsWrap.className = 'shortcuts';
+  const shortcutsStyle = document.createElement('style');
+  shortcutsStyle.textContent = '.shortcuts{display:inline-flex;align-items:center;gap:4px}.shortcuts select,.shortcuts button{box-sizing:border-box;height:26px;font:600 13px system-ui,sans-serif;border:1px solid #829bb3;border-radius:5px;background:#eef4fa;color:#19364f;cursor:pointer}.shortcuts select{max-width:180px;min-width:0;padding:2px 6px}.shortcuts select.favorites{max-width:220px}.shortcuts select[hidden]{display:none!important}.shortcuts button{display:inline-flex;align-items:center;justify-content:center;width:26px;padding:0;flex:0 0 auto}.shortcuts button svg{display:block;width:15px;height:15px;fill:currentColor}.shortcuts :is(select,button):disabled{opacity:.55;cursor:default}.shortcuts :is(select,button):focus-visible{outline:3px solid #81c6ff;outline-offset:2px}@media print{.shortcuts{display:none!important}}';
+  const layoutSelect = document.createElement('select');
+  layoutSelect.setAttribute('aria-label', 'Appliquer une disposition enregistrée');
+  layoutSelect.title = 'Appliquer une disposition enregistrée';
+  const pauseButton = document.createElement('button');
+  pauseButton.type = 'button';
+  const favoritesSelect = document.createElement('select');
+  favoritesSelect.className = 'favorites';
+  favoritesSelect.hidden = true;
+  favoritesSelect.disabled = true;
+  favoritesSelect.setAttribute('aria-label', 'Ouvrir un favori OP@LE Confort');
+  favoritesSelect.title = 'Ouvrir un favori du groupe Confort de Mes favoris';
+  shortcutsWrap.append(layoutSelect, pauseButton, favoritesSelect);
+  buttonRoot.append(buttonStyle, shortcutsStyle, shortcutsWrap, button);
 
   const host = document.createElement('div');
   host.dataset.ocSettingsPanel = '';
@@ -204,6 +222,34 @@
       quickList.append(action);
     });
   }
+  const favoritesSection = document.createElement('fieldset');
+  const favoritesLegend = document.createElement('legend'); favoritesLegend.textContent = 'Favoris Confort';
+  const favoritesInfo = document.createElement('p'); favoritesInfo.className = 'coltx';
+  favoritesInfo.textContent = 'Les raccourcis Favoris du bandeau reprennent les entrées du groupe « Confort » du menu Mes favoris d’OP@LE. Un choix ouvre la transaction par le champ mnémonique natif.';
+  const favoritesList = document.createElement('p'); favoritesList.className = 'coltx';
+  const favoritesRefresh = document.createElement('button'); favoritesRefresh.type = 'button'; favoritesRefresh.textContent = 'Actualiser depuis Mes favoris';
+  const favoritesStatus = document.createElement('p'); favoritesStatus.className = 'window-status'; favoritesStatus.setAttribute('role', 'status');
+  favoritesSection.append(favoritesLegend, favoritesInfo, favoritesList, favoritesRefresh, favoritesStatus);
+  let favoritesBusy = false;
+  function renderFavoritesPage(message) {
+    const model = globalThis.OC_FAVORITES?.state();
+    if (!model) return;
+    if (message !== undefined && favoritesStatus.textContent !== message) favoritesStatus.textContent = message;
+    favoritesList.textContent = model.favorites.length
+      ? model.favorites.map(f => f.label ? `${f.code} · ${f.label}` : f.code).join(' ; ')
+      : model.ready ? 'Aucun favori dans le groupe « Confort ».' : 'Favoris non chargés.';
+    favoritesRefresh.disabled = favoritesBusy || !model.enabled;
+  }
+  favoritesRefresh.addEventListener('click', async () => {
+    if (favoritesBusy || !globalThis.OC_FAVORITES) return;
+    favoritesBusy = true; renderFavoritesPage();
+    try {
+      const result = await globalThis.OC_FAVORITES.refresh();
+      renderFavoritesPage(result.message || '');
+    } catch (_) {
+      renderFavoritesPage('Lecture des favoris impossible.');
+    } finally { favoritesBusy = false; renderFavoritesPage(); }
+  });
   const identitySection = globalThis.OC_IDENTITY?.createSettings();
   const windowsPage = document.createElement('div');
   windowsPage.append(windowSection);
@@ -218,7 +264,7 @@
     settingsPage.append(details);
   }
   const categories = [
-    ['Fenêtres', windowsPage], ['Colonnes', colSection], ['Mes réglages', settingsPage]
+    ['Fenêtres', windowsPage], ['Favoris', favoritesSection], ['Colonnes', colSection], ['Mes réglages', settingsPage]
   ];
   const navigation = document.createElement('nav');
   navigation.setAttribute('aria-label', 'Rubriques Confort');
@@ -257,6 +303,98 @@
   panel.append(homePage, subpanel, status);
   root.append(style, panel);
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function dispositionIcon(paused) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    if (paused) {
+      const play = document.createElementNS(SVG_NS, 'path');
+      play.setAttribute('d', 'M5 3.2v9.6L13 8z'); svg.append(play);
+    } else {
+      for (const x of [4, 9.4]) {
+        const bar = document.createElementNS(SVG_NS, 'rect');
+        bar.setAttribute('x', x); bar.setAttribute('y', '3.2'); bar.setAttribute('width', '2.6'); bar.setAttribute('height', '9.6'); bar.setAttribute('rx', '0.7'); svg.append(bar);
+      }
+    }
+    return svg;
+  }
+  let shortcutOptionsSignature = '';
+  let shortcutStateSignature = '';
+  let shortcutPaused = null;
+  let shortcutApplying = false;
+  function renderShortcutDispositions(model = globalThis.OC_DISPOSITIONS?.state()) {
+    if (!model) return;
+    // La liste n'est reconstruite que si son contenu change : pas de reconstruction des options pendant la sélection.
+    const optionsSignature = JSON.stringify([model.ready, model.enabled, model.error, model.profiles]);
+    const optionsChanged = optionsSignature !== shortcutOptionsSignature;
+    if (optionsChanged) {
+      shortcutOptionsSignature = optionsSignature;
+      const option = (value, text, disabled) => { const item = document.createElement('option'); item.value = value; item.textContent = text; item.disabled = disabled; layoutSelect.append(item); };
+      layoutSelect.replaceChildren();
+      if (model.error) option('', 'Dispositions indisponibles', true);
+      else if (!model.ready) option('', 'Chargement…', true);
+      else if (!model.profiles.length) option('', 'Aucune disposition', true);
+      else {
+        option('', 'Dispositions…', true);
+        model.profiles.forEach(profile => option(profile.id, profile.name, false));
+      }
+    }
+    const stateSignature = JSON.stringify([model.ready, model.enabled, model.error, model.activeId, model.profiles.length]);
+    if (optionsChanged || stateSignature !== shortcutStateSignature) {
+      shortcutStateSignature = stateSignature;
+      const blocked = !model.ready || !model.enabled;
+      layoutSelect.disabled = blocked || !model.profiles.length;
+      pauseButton.disabled = blocked || !model.activeId;
+      const paused = !model.activeId;
+      if (paused !== shortcutPaused) { shortcutPaused = paused; pauseButton.replaceChildren(dispositionIcon(paused)); }
+      const label = paused ? 'Aucune disposition active' : 'Mettre en pause la disposition active';
+      pauseButton.setAttribute('aria-label', label); pauseButton.title = label;
+    }
+    if (!shortcutApplying) {
+      const wanted = model.activeId || '';
+      if (layoutSelect.value !== wanted) layoutSelect.value = wanted;
+    }
+  }
+  layoutSelect.addEventListener('change', () => {
+    const id = layoutSelect.value;
+    if (!id) { renderShortcutDispositions(); return; }
+    shortcutApplying = true;
+    let applied = false;
+    try { applied = !!globalThis.OC_DISPOSITIONS?.activate(id); } finally { shortcutApplying = false; }
+    if (!applied) renderShortcutDispositions();
+  });
+  pauseButton.addEventListener('click', () => globalThis.OC_DISPOSITIONS?.pause());
+  let favoritesSignature = '';
+  let favoriteOpening = false;
+  function renderFavoriteOptions(model = globalThis.OC_FAVORITES?.state()) {
+    if (!model) return;
+    const signature = JSON.stringify([model.enabled, model.favorites]);
+    if (signature !== favoritesSignature) {
+      favoritesSignature = signature;
+      const placeholder = document.createElement('option');
+      placeholder.value = ''; placeholder.textContent = 'Favoris Confort…';
+      favoritesSelect.replaceChildren(placeholder);
+      for (const favorite of model.favorites) {
+        const option = document.createElement('option');
+        option.value = favorite.code;
+        option.textContent = favorite.label ? `${favorite.label} (${favorite.code})` : favorite.code;
+        option.title = favorite.label ? `${favorite.code} · ${favorite.label}` : favorite.code;
+        favoritesSelect.append(option);
+      }
+    }
+    const visible = model.enabled && model.favorites.length > 0;
+    favoritesSelect.hidden = !visible;
+    favoritesSelect.disabled = !visible || favoriteOpening;
+    if (!visible || favoriteOpening) favoritesSelect.value = '';
+  }
+  favoritesSelect.addEventListener('change', async () => {
+    const code = favoritesSelect.value;
+    if (!code || favoriteOpening) return;
+    favoriteOpening = true; renderFavoriteOptions();
+    try { await globalThis.OC_FAVORITES?.open(code); }
+    finally { favoriteOpening = false; renderFavoriteOptions(); }
+  });
+
   let ready = false;
   let preferences = OC.defaults;
   let pending = Promise.resolve();
@@ -276,6 +414,7 @@
     windowSection.disabled = !ready || !preferences.enabled;
     savedLayouts.disabled = !ready || !preferences.enabled;
     dispositionSection.disabled = !ready || !preferences.enabled;
+    favoritesSection.disabled = !ready || !preferences.enabled;
   }
   function save(value) {
     show(value);
@@ -368,6 +507,11 @@
   globalThis.OC_DISPOSITIONS?.subscribe((message, model) => {
     if (savedStatus.textContent !== message) savedStatus.textContent = message;
     renderQuickDispositions(message, model);
+    renderShortcutDispositions(model);
+  });
+  globalThis.OC_FAVORITES?.subscribe((message, model) => {
+    renderFavoriteOptions(model);
+    renderFavoritesPage(message);
   });
 
   window.addEventListener('opale:windowLayoutState', event => {
