@@ -1,0 +1,125 @@
+/* 1.0.7 : classement et masquage par règles CSS communes aux deux tables,
+ * générées dans columns.js. Aucune permutation des cellules natives.
+ * L'ancienne classe opale-col-hidden n'est plus ajoutée. */
+
+/* Voile temporaire sous le menu Confort. Les confirmations restent accessibles. */
+html > .oc-loading-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;
+  pointer-events: none;
+  background: rgb(12 38 68 / 20%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12px;
+}
+.oc-loading-veil > span {
+  border-radius: 6px;
+  padding: 6px 12px;
+  background: #19364f;
+  color: white;
+  font: 600 13px/1.4 system-ui, sans-serif;
+  box-shadow: 0 2px 6px #0002;
+}
+@media print { html > .oc-loading-veil { display: none; } }
+
+/* Prise en charge AC des dépenses : commandes de consultation. */
+.oc-dp-bar, .oc-dp-status {
+  background: var(--oc-surface, white);
+  color: var(--oc-text, #243747);
+  font: 600 13px/1.4 system-ui, sans-serif;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--oc-border, #a3afb8);
+}
+.oc-dp-bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.oc-dp-bar button { font: inherit; color: inherit; background: inherit; padding: 2px 6px; border: 1px solid var(--oc-border, #8999aa); border-radius: 3px; cursor: pointer; }
+.oc-dp-status { display: block; border-inline-start: 4px solid var(--oc-accent, #356d91); }
+.oc-dp-status[data-result="match"] { border-inline-start-color: var(--oc-positive, #176b35); }
+.oc-dp-status[data-result="difference"] { border-inline-start-color: var(--oc-negative, #b42332); }
+
+.oc-dp-column { font: inherit; color: inherit; border: 0; background: transparent; padding: 0; text-decoration: underline dotted; cursor: pointer; }
+
+.oc-dp-status {
+  box-sizing: border-box; padding: 7px 12px; border: 1px solid #728397;
+  border-inline-start: 5px solid #36638d; border-radius: 6px;
+  background: #f7faff; color: #162d43; font: 650 14px/1.4 system-ui, sans-serif;
+}
+.oc-dp-status[popover] {
+  position: fixed; inset: auto; margin: 0; width: max-content;
+  max-width: min(340px, calc(100vw - 8px)); box-shadow: 0 3px 12px #10223844;
+  pointer-events: none;
+}
+.oc-dp-status[data-result="match"] { background: #e9f7ec; color: #114c29; }
+.oc-dp-status[data-result="difference"] { background: #fff0ec; color: #85251a; }
+
+.oc-dp-mark-parent { position: relative; }
+.oc-dp-pdf-marks { position: absolute; pointer-events: none; overflow: hidden; z-index: 1; }
+.oc-dp-pdf-marks { mix-blend-mode: multiply; opacity: .88; }
+.oc-dp-pdf-marks polygon {
+  fill: #ffff00; stroke: #ffff00; stroke-width: 5px;
+  vector-effect: non-scaling-stroke; stroke-linejoin: round;
+}
+@media print { .oc-dp-pdf-marks { display: none; } }
+
+.Transaction[data-mnemo="YGTIDV"] .oc-tidv-result {
+  position: absolute; margin: 0; padding: 4px 6px; white-space: normal;
+  overflow-wrap: anywhere; pointer-events: none; font-size: 13px;
+}
+
+/* Accès aux travaux dans la section de 24 px du bandeau natif. */
+.toolbar--main button.oc-jobs-shortcut {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 24px;
+  min-height: 0;
+  padding: 0 6px;
+  border: 1px solid #b5cbe4;
+  border-radius: 4px;
+  background: #183958 !important;
+  color: #fff;
+  font: 700 11px/12px system-ui, sans-serif;
+  cursor: pointer;
+}
+.toolbar--main button.oc-jobs-shortcut small { font: 600 9px/10px system-ui, sans-serif; }
+.toolbar--main button.oc-jobs-shortcut:hover { background: #244b70 !important; }
+.toolbar--main button.oc-jobs-shortcut:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+/* La palette de la barre peut imposer sa couleur sur le bouton parent. */
+.toolbar--main button.oc-jobs-shortcut > :is(span, small) { color: #fff !important; }
+
+/* 1.1.1 - Feedback visuel uniquement. Aucun changement de geometrie. */
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root[data-oc-motion="on"] {
+    --oc-press: inset 0 2px 4px rgb(0 0 0 / 22%), inset 0 0 0 1px color-mix(in srgb, var(--oc-accent,#466d8e) 50%, transparent);
+  }
+  :root[data-oc-motion="on"] :is(#transactionsSpace, .toolbar--main) button:is(.Button,.button--text):enabled:not([aria-disabled="true"]) {
+    transition: background-color 120ms ease-out, border-color 120ms ease-out, box-shadow 90ms ease-out !important;
+  }
+  :root[data-oc-motion="on"] :is(#transactionsSpace, .toolbar--main) button.button--text:enabled:not([aria-disabled="true"]):hover {
+    box-shadow: inset 0 0 0 40px color-mix(in srgb, currentColor 9%, transparent) !important;
+  }
+  :root[data-oc-motion="on"] :is(#transactionsSpace, .toolbar--main) button:is(.Button,.button--text):enabled:not([aria-disabled="true"]):active {
+    box-shadow: var(--oc-press) !important;
+    transition-duration: 80ms !important;
+  }
+  :root[data-oc-motion="on"] :is(#transactionsSpace .tabs__element, .TreeNavigation__link, #transactionsSpace .Resizing__resize, #transactionsSpace .grid__resizing-bar) {
+    transition: background-color 110ms ease-out !important;
+  }
+  :root[data-oc-motion="on"] #transactionsSpace .grid__body .table--show-hover tr:hover:not(.table--current,.table--ligne-selected,[aria-selected="true"]) {
+    transition: background-color 90ms ease-out !important;
+  }
+  :root[data-oc-motion="on"] :is(#transactionsSpace, .toolbar--main) input:is(.InputString__input,.Finder__input,.searchColumn):enabled:read-write:not([aria-invalid="true"],:invalid) {
+    transition: box-shadow 120ms ease-out !important;
+  }
+  :root[data-oc-motion="on"] :is(#transactionsSpace, .toolbar--main) input:is(.InputString__input,.Finder__input,.searchColumn):enabled:read-write:focus:not([aria-invalid="true"],:invalid) {
+    box-shadow: inset 0 -2px var(--oc-accent,#466d8e) !important;
+  }
+}
+/* Inclut les deux transitions historiques des taches de l'accueil. */
+:root[data-oc-motion="off"] #transactionsSpace .WindowSpace--home-window .Transaction .form > button:is(.oc-yma-task,.oc-ysmenu-task) {
+  transition: none !important;
+}

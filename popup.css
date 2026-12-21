@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+body{width:340px;margin:0;background:#f4f6f8;color:#24384b;font:13px/1.35 system-ui,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#243e57;color:white}
+.badge{background:#e6edf5;color:#243e57;padding:7px;border-radius:8px;font-weight:800}
+h1{font-size:16px;margin:0}
+header p{font-size:12px;margin:0;color:#d5e2ee}
+main{padding:6px 12px 10px}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0;min-height:28px;font-weight:600;cursor:pointer}
+input{width:17px;height:17px;margin:0;accent-color:#345b7e;flex-shrink:0;cursor:pointer}
+fieldset{border:1px solid #c5d0dc;border-radius:7px;margin:6px 0 0;padding:4px 10px 8px;min-width:0}
+legend{padding:0 4px;font-weight:700}
+select{width:100%;padding:4px 6px;margin:3px 0 5px;border:1px solid #8d9fb1;border-radius:5px;background:white;color:inherit;font:inherit}
+.help,aside,footer,#status{font-size:12px}
+.help,footer{margin:0;color:#4c5d6e}
+.help+.help{margin-top:5px}
+aside{padding:6px 8px;margin-top:8px;background:#e5edf5;border-radius:6px}
+button{border:1px solid #859bb0;border-radius:5px;background:white;color:inherit;padding:5px 7px;cursor:pointer;font:inherit}
+:focus-visible{outline:2px solid #146bb1;outline-offset:1px}
+#status{margin:6px 0;min-height:17px}
+footer{padding:0 12px 10px}
+fieldset:disabled{opacity:.6}

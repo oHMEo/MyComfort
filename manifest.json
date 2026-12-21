@@ -1,0 +1,89 @@
+{
+  "manifest_version": 3,
+  "name": "OP@LE Confort",
+  "version": "1.1.11",
+  "description": "Confort visuel OP@LE : th\u00e8me, navigation, consultations, fen\u00eatres et lecture des IBAN. Version pilote.",
+  "permissions": [
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*/opale-pr/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; worker-src 'none'; connect-src 'self'; object-src 'none'"
+  },
+  "background": {
+    "scripts": [
+      "yccpie0-export-model.js",
+      "export-background.js"
+    ]
+  },
+  "action": {
+    "default_title": "OP@LE Confort",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/opale-pr/*"
+      ],
+      "css": [
+        "columns.css"
+      ],
+      "js": [
+        "settings.js",
+        "loading-guard.js",
+        "info.js",
+        "theme.js",
+        "columns.js",
+        "content.js",
+        "dispositions.js",
+        "ygpie1.js",
+        "identity.js",
+        "inpage.js",
+        "yccpie0.js",
+        "vendor-jszip.js",
+        "balances-xlsx.js",
+        "yccpie0-balances.js",
+        "vendor-pdf-lib.js",
+        "export-formats.js",
+        "yccpie0-export.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://*/opale-pr/*"
+      ],
+      "js": [
+        "grid-hydration.js",
+        "disposition-viewer.js",
+        "ygpie1-model.js",
+        "yccpie0-model.js",
+        "yccpie0-view.js",
+        "dp-documents.js",
+        "dp.js",
+        "tidv.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "world": "MAIN"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "opale-confort@opale-confort.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  }
+}

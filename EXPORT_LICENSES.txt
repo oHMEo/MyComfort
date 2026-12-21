@@ -1,0 +1,38 @@
+pdf-lib 1.17.1 https://github.com/Hopding/pdf-lib
+MIT License
+
+Copyright (c) 2019 Andrew Dillon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+JSZip 3.10.2 https://github.com/Stuk/jszip
+Local distribution: vendor-jszip.js
+Upstream SHA-256: 7f839b2d4688b845c105ebf5d2f9803075f91ea0fea72bdaac176c3a04dd3d2c1
+Local SHA-256: b62e220de2ea6fe7b6340c2dc4f57dd3bd92cfc525f692d76e3b353f684130d0
+Local patch: the bundled setImmediate shim rejects non-function callbacks
+instead of compiling strings as JavaScript.
+MIT License (one of the two licenses offered by JSZip)
+Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, Antônio Afonso
+
+pako (bundled in JSZip) https://github.com/nodeca/pako
+MIT License
+Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
+
+The MIT license terms above apply to JSZip and pako with the respective
+copyright notices listed here.

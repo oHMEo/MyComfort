@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>OP@LE Confort</title><link rel="stylesheet" href="popup.css"></head>
+<body><header><span class="badge">OC</span><div><h1>OP@LE Confort</h1><p>Votre confort de lecture</p></div></header>
+<main><form id="settings"><label class="switch"><span>Activer les améliorations</span><input type="checkbox" id="enabled"></label>
+<fieldset id="options"><legend>Préférences</legend>
+<label class="switch" title="Bloquer les clics et afficher un voile tant que la roue bleue d’OP@LE est visible."><span>Protection pendant le chargement</span><input type="checkbox" id="loadingProtection"></label>
+<label for="palette">Palette de couleurs</label><select id="palette"><option value="gray">Gris bleuté / neutre</option><option value="contrast">Contraste renforcé</option><option value="dark">Mode sombre</option><option value="olive">Lin &amp; olive</option><option value="terracotta">Sable &amp; terracotta</option><option value="mocha">Mocha (sombre doux)</option></select>
+<label class="switch"><span>Renforcer le contraste des palettes chaudes</span><input type="checkbox" id="warmContrast"></label><p class="help">Pour Lin &amp; olive et Sable &amp; terracotta. Décochez pour retrouver le rendu habituel.</p>
+<label class="switch"><span>Micro-interactions visuelles</span><input type="checkbox" id="motion"></label>
+<label for="font">Texte des lignes de tableau</label><select id="font"><option value="13px">Confort · 13 px</option><option value="12px">Compact · 12 px</option></select>
+<label class="switch"><span>Lecture des IBAN par groupes de quatre</span><input type="checkbox" id="iban"></label><p class="help">L’encart apparaît au survol ou à la sélection d’un champ IBAN dans les domiciliations bancaires.</p>
+<label class="switch"><span>Aimantation douce des fenêtres</span><input type="checkbox" id="snap"></label><p class="help">À la fin d’un déplacement, rapproche une fenêtre des bords ou des autres fenêtres sans la verrouiller.</p>
+<p class="help">Visionneuse de pièce jointe : <strong>Ctrl + molette</strong> règle le zoom ; la molette seule conserve le défilement.</p></fieldset>
+<fieldset id="colMgrSection"><legend>Gestion des colonnes</legend><p class="help">Choisissez les colonnes à afficher. Le choix est sauvegardé localement et appliqué à toutes les tables des pages OP@LE.</p><div id="colMgr"><p id="colMgrEmpty">Aucune table détectée sur la page active.</p></div></fieldset>
+<p id="status" role="status" aria-live="polite">Chargement…</p><button type="button" id="changes">Liste des modifications</button> <button type="button" id="reset">Rétablir les réglages</button></form>
+<aside>Désactivez le style OP@LE Confort dans Stylus pour éviter les conflits. Rechargez les onglets OP@LE après l’installation.</aside></main>
+<footer>Menu aussi disponible dans le bandeau OP@LE.<br>Réglages et personnalisation des établissements conservés localement. Aucune donnée bancaire transmise à un service externe.</footer>
+<script src="settings.js"></script><script src="info.js"></script><script src="popup.js"></script></body></html>
+
+
+
